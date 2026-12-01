@@ -4,7 +4,8 @@ scripts/bin/harness.exe
 
 .harness-core/
 .agents/
-docs/
+docs/*
+!docs/images/
 AGENTS.md
 
 # Sensitive user data & profiles

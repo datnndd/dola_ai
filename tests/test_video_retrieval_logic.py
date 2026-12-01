@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, patch
-from dola_browser import is_generation_in_progress, raise_if_credit_refused
-from account_health import CreditExhausted
+from seedance_auto.dola.dola_browser import is_generation_in_progress, raise_if_credit_refused
+from seedance_auto.accounts.account_health import CreditExhausted
 
 
 class TestVideoRetrievalLogic(unittest.TestCase):
@@ -47,8 +47,8 @@ class TestVideoRetrievalLogic(unittest.TestCase):
         task = {'prompt': 'test video'}
         reports = []
 
-        with patch('dola_browser.is_generation_in_progress', return_value=True), \
-             patch('dola_browser.credit_response_text', return_value='Tài khoản không đủ điểm tín dụng Pro.'):
+        with patch('seedance_auto.dola.dola_browser.is_generation_in_progress', return_value=True), \
+             patch('seedance_auto.dola.dola_browser.credit_response_text', return_value='Tài khoản không đủ điểm tín dụng Pro.'):
             # Should NOT raise CreditExhausted because generation has started!
             raise_if_credit_refused(page, task, reports.append)
             self.assertEqual(len(reports), 0)
@@ -59,9 +59,9 @@ class TestVideoRetrievalLogic(unittest.TestCase):
         task = {'prompt': 'test video'}
         reports = []
 
-        with patch('dola_browser.is_generation_in_progress', return_value=False), \
-             patch('dola_browser.genuine_video_url', return_value='https://dola.com/video/123.mp4'), \
-             patch('dola_browser.credit_response_text', return_value='Không đủ điểm tín dụng.'):
+        with patch('seedance_auto.dola.dola_browser.is_generation_in_progress', return_value=False), \
+             patch('seedance_auto.dola.dola_browser.genuine_video_url', return_value='https://dola.com/video/123.mp4'), \
+             patch('seedance_auto.dola.dola_browser.credit_response_text', return_value='Không đủ điểm tín dụng.'):
             # Should NOT raise CreditExhausted because video is already present!
             raise_if_credit_refused(page, task, reports.append)
             self.assertEqual(len(reports), 0)
@@ -72,11 +72,11 @@ class TestVideoRetrievalLogic(unittest.TestCase):
         task = {'prompt': 'test video'}
         reports = []
 
-        with patch('dola_browser.is_generation_in_progress', return_value=False), \
-             patch('dola_browser.genuine_video_url', return_value=None), \
-             patch('mp4_attachment.scan_files', return_value={'count': 0, 'urls': []}), \
-             patch('dola_browser.latest_turn', return_value=(True, 'Không đủ điểm tín dụng')), \
-             patch('dola_browser.credit_response_text', return_value='Không đủ điểm tín dụng để tạo video.'):
+        with patch('seedance_auto.dola.dola_browser.is_generation_in_progress', return_value=False), \
+             patch('seedance_auto.dola.dola_browser.genuine_video_url', return_value=None), \
+             patch('seedance_auto.dola.mp4_attachment.scan_files', return_value={'count': 0, 'urls': []}), \
+             patch('seedance_auto.dola.dola_browser.latest_turn', return_value=(True, 'Không đủ điểm tín dụng')), \
+             patch('seedance_auto.dola.dola_browser.credit_response_text', return_value='Không đủ điểm tín dụng để tạo video.'):
             with self.assertRaises(CreditExhausted):
                 raise_if_credit_refused(page, task, reports.append)
             self.assertTrue(any('Không đủ điểm tín dụng' in r for r in reports))

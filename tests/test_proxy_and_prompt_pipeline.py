@@ -3,8 +3,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from seedance_ui import select_mode
-import studio_qt
+from seedance_auto.dola.seedance_ui import select_mode
+from seedance_auto.ui import studio_qt
 
 
 class DummySteps:

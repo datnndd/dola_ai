@@ -1,8 +1,8 @@
 import sys, os
 sys.path.insert(0, os.path.abspath('.'))
 import json
-from browser_runtime import browser_runtime
-from dola_browser import find_3big_browser
+from seedance_auto.browser.browser_runtime import browser_runtime
+from seedance_auto.dola.dola_browser import find_3big_browser
 
 settings = json.load(open('data/workspace.json', encoding='utf-8'))['settings']
 

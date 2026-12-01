@@ -3,10 +3,10 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from browser_runtime import browser_runtime
-from dola_browser import launch_context
-from seedance_browser import migrate_settings
-from studio_extension import extension_dir, launch_options
+from seedance_auto.browser.browser_runtime import browser_runtime
+from seedance_auto.dola.dola_browser import launch_context
+from seedance_auto.browser.seedance_browser import migrate_settings
+from seedance_auto.browser.studio_extension import extension_dir, launch_options
 
 
 class ExtensionTests(unittest.TestCase):

@@ -11,10 +11,10 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
-from browser_runtime import browser_runtime
-from dola_browser import launch_context
-from proxy_bridge import ProxyBridge, _headers, _recv_exact
-from seedance_browser import proxy_account
+from seedance_auto.browser.browser_runtime import browser_runtime
+from seedance_auto.dola.dola_browser import launch_context
+from seedance_auto.proxy.proxy_bridge import ProxyBridge, _headers, _recv_exact
+from seedance_auto.browser.seedance_browser import proxy_account
 
 
 class Server(socketserver.ThreadingTCPServer):
@@ -168,7 +168,7 @@ class ProfileProxyTests(unittest.TestCase):
             def fail(runtime,settings,account,*args):
                 observed.append(urlsplit(account['proxy']['server']))
                 raise RuntimeError('launch failed')
-            with patch('dola_browser._launch_context',side_effect=fail):
+            with patch('seedance_auto.dola.dola_browser._launch_context',side_effect=fail):
                 with self.assertRaisesRegex(RuntimeError,'launch failed'):
                     launch_context(None,{'use_gpm':False},dict(id='local',proxy_mode='manual',proxy=spec(server)))
             with self.assertRaises(OSError):

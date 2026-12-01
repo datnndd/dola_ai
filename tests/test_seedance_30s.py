@@ -5,9 +5,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from seedance_30s import enabled, prompts, follow
-from task_runtime import task_settings
-from auto_jobs import AutoJobs
+from seedance_auto.dola.seedance_30s import enabled, prompts, follow
+from seedance_auto.automation.task_runtime import task_settings
+from seedance_auto.automation.auto_jobs import AutoJobs
 
 
 def drain(gen):
@@ -63,7 +63,7 @@ class ThirtyTests(unittest.TestCase):
             args = (page, None, 'https://www.dola.com/chat/123', Path(tmp)/'out.mp4',
                     {'output':tmp,'duration':'15','dola_mode':'pro','seedance_flow':'pro_chat'},
                     {'prompt':'chó mèo'}, threading.Event(), lambda *a: None, steps)
-            with patch('seedance_video.follow_conversation', poll), patch('seedance_video.ConversationReader', return_value=reader), patch('seedance_30s.merge'):
+            with patch('seedance_auto.dola.seedance_video.follow_conversation', poll), patch('seedance_auto.dola.seedance_video.ConversationReader', return_value=reader), patch('seedance_auto.dola.seedance_30s.merge'):
                 result = drain(follow(*args))
                 self.assertEqual(events, [('poll',None),('send',None),('poll',100)])
                 self.assertEqual(result['watermark_status'], 'marked')

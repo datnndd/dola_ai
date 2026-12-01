@@ -4,9 +4,9 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from browser_runtime import browser_runtime
-from dola_browser import launch_context
-from seedance_parallel import browser_endpoint, page_target, run_chat
+from seedance_auto.browser.browser_runtime import browser_runtime
+from seedance_auto.dola.dola_browser import launch_context
+from seedance_auto.dola.seedance_parallel import browser_endpoint, page_target, run_chat
 
 
 class ReuseTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class ReuseTests(unittest.TestCase):
                         self.assertEqual(kwargs['task_page'].url,'https://www.dola.com/chat')
                         if False:yield
                         return 'ready'
-                    with patch('seedance_parallel.render_dola_steps',job),ThreadPoolExecutor(1) as pool:
+                    with patch('seedance_auto.dola.seedance_parallel.render_dola_steps',job),ThreadPoolExecutor(1) as pool:
                         future=pool.submit(run_chat,browser_endpoint(account),dict(id='task'),account,settings,
                                            threading.Event(),lambda _:None,'test',None,None,None,target)
                         while not future.done():page.wait_for_timeout(50)

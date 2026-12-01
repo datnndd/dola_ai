@@ -2,7 +2,7 @@ import threading
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
-import dola_browser as d
+from seedance_auto.dola import dola_browser as d
 
 class RecoveryTests(unittest.TestCase):
     def test_two_imports_then_dead(self):

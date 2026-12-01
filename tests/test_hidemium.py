@@ -1,17 +1,17 @@
 import unittest
 from unittest.mock import patch
 
-from cookie_accounts import parse_proxy
-from hidemium_browser import (HidemiumClient, HidemiumError, normalize_url,
+from seedance_auto.accounts.cookie_accounts import parse_proxy
+from seedance_auto.browser.hidemium_browser import (HidemiumClient, HidemiumError, normalize_url,
                               proxy_string)
-from seedance_browser import migrate_settings
+from seedance_auto.browser.seedance_browser import migrate_settings
 
 
 class HidemiumTests(unittest.TestCase):
     def test_new_profile_is_created_once_and_receipt_survives_login_retry(self):
         import tempfile
         from pathlib import Path
-        from hidemium_browser import create_account_profile
+        from seedance_auto.browser.hidemium_browser import create_account_profile
         with tempfile.TemporaryDirectory() as root:
             settings = {'lock_root': str(Path(root) / 'locks')}
             with patch.object(HidemiumClient, 'create_profile', return_value='local-new') as create:
@@ -21,7 +21,7 @@ class HidemiumTests(unittest.TestCase):
             self.assertEqual(first['hidemium_profile_id'], retry['hidemium_profile_id'])
 
     def test_account_ownership_ignores_opposite_global_default(self):
-        from account_browser_backend import account_settings
+        from seedance_auto.accounts.account_browser_backend import account_settings
         chrome = {'profile': 'chrome-profile', 'browser_backend': 'chrome'}
         hide = {'profile': 'lock', 'browser_backend': 'hidemium', 'hidemium_profile_id': 'local-test'}
         self.assertFalse(account_settings({'use_hidemium': True}, chrome)['use_hidemium'])
@@ -32,7 +32,7 @@ class HidemiumTests(unittest.TestCase):
     def test_new_hidemium_registration_never_launches_chrome(self):
         import threading
         from unittest.mock import MagicMock
-        import dola_browser as d
+        from seedance_auto.dola import dola_browser as d
         account = {'id': 'new', 'profile': 'unused', 'browser_backend': 'hidemium',
                    'hidemium_profile_id': 'local-test'}
         context = MagicMock()

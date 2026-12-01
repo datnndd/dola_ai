@@ -2,7 +2,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from account_health import (
+from seedance_auto.accounts.account_health import (
     CreditExhausted, WorkLimitReached, RateLimitExceeded,
     is_credit_error, is_work_limit_error, is_rate_limit_error,
     credit_locked, work_locked, rate_limited, run_cooldown_locked,
@@ -10,10 +10,10 @@ from account_health import (
     release_account_locks, is_account_available, account_status_badge,
     work_lock_text, rate_limit_text,
 )
-from account_selector import (
+from seedance_auto.accounts.account_selector import (
     sort_accounts_by_lru, select_best_account, get_earliest_recovery_time
 )
-from dola_limits import is_message_rate_limited, is_work_limit_reached
+from seedance_auto.dola.dola_limits import is_message_rate_limited, is_work_limit_reached
 
 
 class TestAccountAvailabilityAndLimits(unittest.TestCase):

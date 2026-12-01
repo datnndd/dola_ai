@@ -3,12 +3,12 @@ from unittest.mock import MagicMock, patch
 import time
 import queue
 import threading
-from account_health import lock_for_work, work_locked
+from seedance_auto.accounts.account_health import lock_for_work, work_locked
 
 
 class TestWorkLockedPersistence(unittest.TestCase):
     def auto_runner(self, accounts, auto_retry=False):
-        from auto_jobs import AutoJobs
+        from seedance_auto.automation.auto_jobs import AutoJobs
 
         settings = {'dola_mode': 'pro', 'output': 'downloads', 'model': 'Seedance 2.5',
                     'duration': '15', 'concurrency': 1, 'auto_retry': auto_retry}
@@ -29,7 +29,7 @@ class TestWorkLockedPersistence(unittest.TestCase):
         self.assertEqual(runner.excluded['a'], future)
 
     def test_auto_work_refusal_retries_same_lease_on_other_profile_without_auto_retry(self):
-        from account_health import WorkLimitReached
+        from seedance_auto.accounts.account_health import WorkLimitReached
 
         runner = self.auto_runner([{'id': 'a', 'name': 'A'}, {'id': 'b', 'name': 'B'}])
         first = runner.reserve()
@@ -52,7 +52,7 @@ class TestWorkLockedPersistence(unittest.TestCase):
         runner.journal.finish.assert_not_called()
 
     def test_auto_waits_when_every_profile_is_work_locked(self):
-        from account_health import WorkLimitReached
+        from seedance_auto.accounts.account_health import WorkLimitReached
 
         runner = self.auto_runner([{'id': 'a', 'name': 'A'}])
         first = runner.reserve()
@@ -73,7 +73,7 @@ class TestWorkLockedPersistence(unittest.TestCase):
         self.assertTrue(work_locked(acc))
 
     def test_auto_jobs_does_not_convert_work_locked_account_to_fast(self):
-        from auto_jobs import AutoJobs
+        from seedance_auto.automation.auto_jobs import AutoJobs
         import queue
 
         settings = {'dola_mode': 'pro', 'output': 'downloads', 'model': 'Seedance 2.5', 'duration': '15'}
@@ -102,7 +102,7 @@ class TestWorkLockedPersistence(unittest.TestCase):
         self.assertNotEqual(task.get('options', {}).get('dola_mode'), 'fast')
 
     def test_auto_jobs_emits_work_locked_on_message(self):
-        from auto_jobs import AutoJobs
+        from seedance_auto.automation.auto_jobs import AutoJobs
         import queue
 
         settings = {'dola_mode': 'pro', 'output': 'downloads', 'model': 'Seedance 2.5', 'duration': '15'}

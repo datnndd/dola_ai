@@ -4,9 +4,9 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, call, patch
-from cookie_accounts import parse_facebook_cookie_line, facebook_cookie_from_line
-from browser_runtime import PlaywrightError
-from dola_browser import (BrowserSteps, _find_facebook_button, _handle_facebook_oauth_tab,
+from seedance_auto.accounts.cookie_accounts import parse_facebook_cookie_line, facebook_cookie_from_line
+from seedance_auto.browser.browser_runtime import PlaywrightError
+from seedance_auto.dola.dola_browser import (BrowserSteps, _find_facebook_button, _handle_facebook_oauth_tab,
                           _trigger_facebook_login, _handle_age_confirmation, register_dola_account)
 
 class TestFacebookCookie(unittest.TestCase):
@@ -56,11 +56,11 @@ class TestFacebookBrowserLogin(unittest.TestCase):
             context = MagicMock()
             context.pages = [page]
             messages = []
-            with patch('dola_browser.ProfileLease'), patch('dola_browser.browser_runtime'), \
-                 patch('dola_browser.find_3big_browser', return_value='chrome.exe'), \
-                 patch('dola_browser.launch_context', return_value=context), \
-                 patch('dola_browser.wait_for_dola_identity', return_value='Test account'), \
-                 patch('dola_browser.save_live_session'), \
+            with patch('seedance_auto.dola.dola_browser.ProfileLease'), patch('seedance_auto.dola.dola_browser.browser_runtime'), \
+                 patch('seedance_auto.dola.dola_browser.find_3big_browser', return_value='chrome.exe'), \
+                 patch('seedance_auto.dola.dola_browser.launch_context', return_value=context), \
+                 patch('seedance_auto.dola.dola_browser.wait_for_dola_identity', return_value='Test account'), \
+                 patch('seedance_auto.dola.dola_browser.save_live_session'), \
                  patch.object(BrowserSteps, 'wait') as wait, patch.object(BrowserSteps, 'wait_until'):
                 result = register_dola_account({'lock_root': str(Path(root) / 'locks')}, account,
                                                threading.Event(), messages.append, profile.parent,
@@ -335,7 +335,7 @@ class TestFacebookBrowserLogin(unittest.TestCase):
         self.assertEqual(names['xs'], 'abc-456')
 
     def test_build_facebook_cookie_accounts_default_mode(self):
-        from studio_core import build_facebook_cookie_accounts
+        from seedance_auto.studio_core import build_facebook_cookie_accounts
         lines = ["c_user=123; xs=456", "c_user=789; xs=012"]
         built_off = build_facebook_cookie_accounts(lines, [], default_mode='off')
         self.assertEqual(len(built_off), 2)
@@ -349,7 +349,7 @@ class TestFacebookBrowserLogin(unittest.TestCase):
 
 
     def test_dola_identity_extracts_from_user_trigger_button(self):
-        from dola_browser import dola_identity
+        from seedance_auto.dola.dola_browser import dola_identity
         from unittest.mock import MagicMock
 
         page = MagicMock()
@@ -380,7 +380,7 @@ class TestFacebookBrowserLogin(unittest.TestCase):
 
     def test_wait_for_dola_identity_returns_stable_name_on_window_close(self):
         import time, threading
-        from dola_browser import wait_for_dola_identity
+        from seedance_auto.dola.dola_browser import wait_for_dola_identity
         from unittest.mock import MagicMock, patch
 
         closed_state = [False, False, True]
@@ -394,14 +394,14 @@ class TestFacebookBrowserLogin(unittest.TestCase):
         context = MagicMock()
         context.pages = [page]
 
-        with patch('dola_browser.dola_identity', return_value='Sakio Hasab'),              patch('dola_browser.time.sleep', return_value=None):
+        with patch('seedance_auto.dola.dola_browser.dola_identity', return_value='Sakio Hasab'),              patch('seedance_auto.dola.dola_browser.time.sleep', return_value=None):
             cancel = threading.Event()
             t = [100.0]
             def fake_monotonic():
                 t[0] += 2.0
                 return t[0]
 
-            with patch('dola_browser.time.monotonic', side_effect=fake_monotonic):
+            with patch('seedance_auto.dola.dola_browser.time.monotonic', side_effect=fake_monotonic):
                 name = wait_for_dola_identity(context, cancel, lambda s: None)
             self.assertEqual(name, 'Sakio Hasab')
 

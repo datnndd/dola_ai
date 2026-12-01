@@ -3,10 +3,10 @@ plus automatic fallback to Chat mode when Work mode is limited."""
 import unittest
 from unittest.mock import MagicMock, call
 
-from seedance_ui import select_mode, prepare, form_flow
-from dola_limits import is_work_limit_reached
-from dola_browser import raise_if_credit_refused
-from account_health import CreditExhausted, WorkLimitReached
+from seedance_auto.dola.seedance_ui import select_mode, prepare, form_flow
+from seedance_auto.dola.dola_limits import is_work_limit_reached
+from seedance_auto.dola.dola_browser import raise_if_credit_refused
+from seedance_auto.accounts.account_health import CreditExhausted, WorkLimitReached
 
 
 class MockLocator:
@@ -307,9 +307,9 @@ class TestDolaModeWorkChat(unittest.TestCase):
         task = {'prompt': 'create a cat video'}
         limit_text = 'Bạn đã đạt giới hạn chế độ Work hôm nay. Vui lòng chuyển sang Chat'
 
-        with unittest.mock.patch('dola_browser.is_generation_in_progress', return_value=False), \
-             unittest.mock.patch('dola_browser.genuine_video_url', return_value=None), \
-             unittest.mock.patch('dola_browser.credit_response_text', return_value=limit_text):
+        with unittest.mock.patch('seedance_auto.dola.dola_browser.is_generation_in_progress', return_value=False), \
+             unittest.mock.patch('seedance_auto.dola.dola_browser.genuine_video_url', return_value=None), \
+             unittest.mock.patch('seedance_auto.dola.dola_browser.credit_response_text', return_value=limit_text):
 
             # Pro mode raises WorkLimitReached immediately without fallback
             settings_pro = {'dola_mode': 'pro'}
@@ -318,7 +318,7 @@ class TestDolaModeWorkChat(unittest.TestCase):
                 raise_if_credit_refused(page, task, lambda msg: reports.append(msg), settings=settings_pro)
 
     def test_is_generation_in_progress_with_stop_button(self):
-        from dola_browser import is_generation_in_progress
+        from seedance_auto.dola.dola_browser import is_generation_in_progress
         page = MagicMock()
         page.is_closed.return_value = False
 
@@ -335,7 +335,7 @@ class TestDolaModeWorkChat(unittest.TestCase):
         self.assertTrue(is_generation_in_progress(page))
 
     def test_is_generation_in_progress_historic_planning_text_not_blocking(self):
-        from dola_browser import is_generation_in_progress
+        from seedance_auto.dola.dola_browser import is_generation_in_progress
         page = MagicMock()
         page.is_closed.return_value = False
 

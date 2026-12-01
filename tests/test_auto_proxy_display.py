@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import MagicMock
-from proxyvn import resolve_proxy_server
+from seedance_auto.proxy.proxyvn import resolve_proxy_server
 
 
 class TestAutoProxyDisplay(unittest.TestCase):
@@ -32,7 +32,7 @@ class TestAutoProxyDisplay(unittest.TestCase):
         self.assertEqual(resolve_proxy_server(settings, acc), 'ProxyNo1 (Tự động)')
 
     def test_auto_jobs_report_for_emits_proxy_server(self):
-        from auto_jobs import AutoJobs
+        from seedance_auto.automation.auto_jobs import AutoJobs
         import queue
 
         settings = {

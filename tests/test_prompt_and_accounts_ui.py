@@ -11,7 +11,7 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
-import studio_qt
+from seedance_auto.ui import studio_qt
 
 
 def _app():
@@ -168,7 +168,7 @@ class PromptAndAccountsUITests(unittest.TestCase):
                 out_file.write_bytes(b'\x00\x00\x00\x18ftypmp42' + b'\x00' * 128)
                 settle_account(task, str(out_file), None)
 
-        with patch('dola_tabs.run_profile_tabs', side_effect=fake_run_profile_tabs), \
+        with patch('seedance_auto.dola.dola_tabs.run_profile_tabs', side_effect=fake_run_profile_tabs), \
              patch.object(studio_qt, 'batch_blockers', return_value=([], '', False)):
             self.win.quick_prompt.setPlainText('Prompt video số 1\nPrompt video số 2')
             self.win.add_and_run_quick_task()

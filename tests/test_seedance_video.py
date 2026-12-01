@@ -11,10 +11,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from engine import Cancelled
-from seedance_video import (Candidate, ConversationReader, download, follow_conversation,
+from seedance_auto.video.engine import Cancelled
+from seedance_auto.dola.seedance_video import (Candidate, ConversationReader, download, follow_conversation,
                             model_candidates, mp4_duration, parse_conversation, _run_io)
-from task_runtime import VideoDownloadError
+from seedance_auto.automation.task_runtime import VideoDownloadError
 
 
 def message(user, timestamp, content=None, **ext):
@@ -56,7 +56,7 @@ class ProxyHandler(socketserver.StreamRequestHandler):
 
 class VideoTests(unittest.TestCase):
     def test_failed_download_after_submit_is_not_automatically_regenerated(self):
-        from auto_jobs import AutoJobs
+        from seedance_auto.automation.auto_jobs import AutoJobs
         self.assertFalse(AutoJobs.hold_failure(object(), None,
                          {'_dola_submission_attempted':True}, VideoDownloadError('CDN temporarily unavailable')))
 
@@ -128,8 +128,8 @@ class VideoTests(unittest.TestCase):
         steps=SimpleNamespace(wait=lambda _:None)
         page=SimpleNamespace(is_closed=lambda:False)
         config={'_browser_proxy':{'server':'http://127.0.0.1:9999'},'video_source':'api_preview'}
-        with tempfile.TemporaryDirectory() as folder, patch('seedance_video.ConversationReader') as reader, \
-             patch('seedance_video.resolve_fallbacks',return_value=[]),patch('seedance_video.download',side_effect=save):
+        with tempfile.TemporaryDirectory() as folder, patch('seedance_auto.dola.seedance_video.ConversationReader') as reader, \
+             patch('seedance_auto.dola.seedance_video.resolve_fallbacks',return_value=[]),patch('seedance_auto.dola.seedance_video.download',side_effect=save):
             reader.return_value.read.side_effect=[accepted,completed]
             job=follow_conversation(page,object(),'https://www.dola.com/chat/123',Path(folder)/'out.mp4',config,threading.Event(),reports.append,steps,resume=True)
             try:
@@ -145,10 +145,10 @@ class VideoTests(unittest.TestCase):
                        fallback_apis=[],user_turn=1)
         reports=[]
         baseline={'assistant':(4,'old reply'),'shares':4}
-        with patch('seedance_video._ui_reply_finished',side_effect=[(False,''),(True,'new reply')]), \
-             patch('seedance_video.ConversationReader') as reader, \
-             patch('seedance_video.resolve_fallbacks',return_value=[]), \
-             patch('seedance_video.download',return_value=15):
+        with patch('seedance_auto.dola.seedance_video._ui_reply_finished',side_effect=[(False,''),(True,'new reply')]), \
+             patch('seedance_auto.dola.seedance_video.ConversationReader') as reader, \
+             patch('seedance_auto.dola.seedance_video.resolve_fallbacks',return_value=[]), \
+             patch('seedance_auto.dola.seedance_video.download',return_value=15):
             reader.return_value.read.return_value=completed
             job=follow_conversation(SimpleNamespace(is_closed=lambda:False),object(),
                 'https://www.dola.com/chat/123',Path('unused.mp4'),{},threading.Event(),
@@ -171,7 +171,7 @@ class VideoTests(unittest.TestCase):
             now = [0.0]
             config = {'timeout': 900, '_task_deadline': 900}
             if kind == 'second_turn': config['_after_user_turn'] = 1
-            with self.subTest(kind=kind), patch('seedance_video.time.monotonic', side_effect=lambda: now[0]), patch('seedance_video.ConversationReader') as reader:
+            with self.subTest(kind=kind), patch('seedance_auto.dola.seedance_video.time.monotonic', side_effect=lambda: now[0]), patch('seedance_auto.dola.seedance_video.ConversationReader') as reader:
                 if kind == 'network': reader.return_value.read.side_effect = OSError('temporary')
                 elif kind == 'text_only': reader.return_value.read.return_value = text_only
                 else: reader.return_value.read.return_value = pending
@@ -188,7 +188,7 @@ class VideoTests(unittest.TestCase):
     def test_explicit_no_logo_never_silently_downloads_service_fallback(self):
         state=dict(accepted=True,clarifying=False,finished=True,loading=False,failures=[],text='',
                    candidates=[Candidate('https://cdn.example/unknown.mp4','dola_download_url')],fallback_apis=[])
-        with patch('seedance_video.ConversationReader') as reader,patch('seedance_video.resolve_fallbacks',return_value=[]),patch('seedance_video.download') as save:
+        with patch('seedance_auto.dola.seedance_video.ConversationReader') as reader,patch('seedance_auto.dola.seedance_video.resolve_fallbacks',return_value=[]),patch('seedance_auto.dola.seedance_video.download') as save:
             reader.return_value.read.return_value=state
             job=follow_conversation(SimpleNamespace(is_closed=lambda:False),object(),'https://www.dola.com/chat/123',
                                     Path('unused.mp4'),{'video_source':'no_logo','fallback_to_dola_link':False},threading.Event(),lambda _:None,
@@ -201,9 +201,9 @@ class VideoTests(unittest.TestCase):
         state=dict(accepted=True,clarifying=False,finished=True,loading=False,failures=[],text='',
                    candidates=[Candidate('https://cdn.example/fallback.mp4','dola_download_url')],fallback_apis=[])
         reports=[]
-        with patch('seedance_video.ConversationReader') as reader, \
-             patch('seedance_video.resolve_fallbacks',return_value=[]), \
-             patch('seedance_video.download',return_value=15) as save:
+        with patch('seedance_auto.dola.seedance_video.ConversationReader') as reader, \
+             patch('seedance_auto.dola.seedance_video.resolve_fallbacks',return_value=[]), \
+             patch('seedance_auto.dola.seedance_video.download',return_value=15) as save:
             reader.return_value.read.return_value=state
             job=follow_conversation(SimpleNamespace(is_closed=lambda:False),object(),
                 'https://www.dola.com/chat/123',Path('unused.mp4'),{'video_source':'no_logo'},

@@ -8,10 +8,10 @@ import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dola_browser import BrowserSteps, ProfileLease
-from dola_tabs import run_profile_tabs
-from seedance_browser import migrate_settings
-from studio_core import DATA, HOME, defaults
+from seedance_auto.dola.dola_browser import BrowserSteps, ProfileLease
+from seedance_auto.dola.dola_tabs import run_profile_tabs
+from seedance_auto.browser.seedance_browser import migrate_settings
+from seedance_auto.studio_core import DATA, HOME, defaults
 
 
 def main():

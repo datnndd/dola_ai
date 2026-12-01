@@ -6,8 +6,8 @@ import shutil
 import subprocess
 import unittest
 
-from seedance_prompt import format_dola_prompt
-from seedance_ui import prompt_text
+from seedance_auto.dola.seedance_prompt import format_dola_prompt
+from seedance_auto.dola.seedance_ui import prompt_text
 
 
 SOURCE = Path(r'C:\Users\ad\Downloads\SeedanceStudio_1.9.17\SeedanceStudio_1.9.17\_internal\backend\extensions\pro\content.js')

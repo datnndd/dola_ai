@@ -4,7 +4,7 @@ import threading
 import unittest
 from pathlib import Path
 
-from auto_jobs import AutoJobs, video_name
+from seedance_auto.automation.auto_jobs import AutoJobs, video_name
 
 
 class Client:

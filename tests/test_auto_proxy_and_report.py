@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
-from proxyvn import proxy_source, gpm_proxy_account
-from auto_jobs import AutoJobs, ReportJournal
+from seedance_auto.proxy.proxyvn import proxy_source, gpm_proxy_account
+from seedance_auto.automation.auto_jobs import AutoJobs, ReportJournal
 
 
 class TestAutoProxyAndReport(unittest.TestCase):
@@ -20,7 +20,7 @@ class TestAutoProxyAndReport(unittest.TestCase):
             'proxyvn_keys_protected': 'some_key',
             'default_proxies': [{'server': 'http://1.2.3.4:8080'}]
         }
-        with patch('proxy_pool._decode_keys', return_value=['key1']):
+        with patch('seedance_auto.proxy.proxy_pool._decode_keys', return_value=['key1']):
             self.assertEqual(proxy_source(settings_pvn_with_keys), 'pvn')
 
     def test_gpm_proxy_account_manual_fallback(self):

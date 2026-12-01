@@ -8,10 +8,10 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from browser_runtime import browser_runtime
-from dola_browser import BrowserSteps, find_3big_browser, launch_context
-from seedance_browser import migrate_settings, proxy_account
-from seedance_ui import prepare, prompt_text, upload_images
+from seedance_auto.browser.browser_runtime import browser_runtime
+from seedance_auto.dola.dola_browser import BrowserSteps, find_3big_browser, launch_context
+from seedance_auto.browser.seedance_browser import migrate_settings, proxy_account
+from seedance_auto.dola.seedance_ui import prepare, prompt_text, upload_images
 
 
 class Steps:
@@ -82,8 +82,8 @@ class SeedanceTests(unittest.TestCase):
     def test_qt_settings_save_and_old_workspace_load(self):
         os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
         from PySide6.QtWidgets import QApplication, QMainWindow
-        import studio_qt
-        from studio_core import defaults
+        from seedance_auto.ui import studio_qt
+        from seedance_auto.studio_core import defaults
         self.__class__._qt_app = QApplication.instance() or QApplication([])
         parent = QMainWindow()
         parent.settings = defaults()
@@ -137,8 +137,8 @@ class SeedanceTests(unittest.TestCase):
     def test_proxy_resolver_and_lease_release(self):
         account = dict(id='test', proxy_mode='default')
         expected = dict(account, proxy={'server':'http://proxy.example:8080'})
-        with patch('proxyvn.gpm_proxy_account', return_value=expected) as resolver, \
-             patch('proxy_pool.pool') as pool:
+        with patch('seedance_auto.proxy.proxyvn.gpm_proxy_account', return_value=expected) as resolver, \
+             patch('seedance_auto.proxy.proxy_pool.pool') as pool:
             actual, lease = proxy_account({'proxy_source':'pvn'}, account, None, None, unique=True)
             self.assertEqual(actual, expected)
             self.assertTrue(resolver.call_args.kwargs['unique'])
@@ -185,7 +185,7 @@ class SeedanceTests(unittest.TestCase):
                 browser.close()
 
     def test_three_chats_parallel_and_disconnect(self):
-        import seedance_parallel as parallel
+        from seedance_auto.dola import seedance_parallel as parallel
         barrier=threading.Barrier(3,timeout=20)
         settled=[]
         def local_chat(endpoint,task,account,settings,cancel,report,name,*args):
@@ -215,7 +215,7 @@ class SeedanceTests(unittest.TestCase):
         self.assertEqual(sum(error is None for _,_,error in settled),2,settled)
 
     def test_cancellation_before_worker_join(self):
-        from seedance_parallel import workers
+        from seedance_auto.dola.seedance_parallel import workers
         stop=threading.Event()
         with self.assertRaises(RuntimeError):
             with workers(1,stop) as pool:
